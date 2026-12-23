@@ -1,0 +1,18 @@
+{
+  "name": "lokendra-gautam-website-tests",
+  "private": true,
+  "description": "Automated checks for the static site. Not part of the deployed website.",
+  "engines": { "node": ">=24.8.0" },
+  "scripts": {
+    "test:html": "html-validate --config htmlvalidate.json ../public/index.html",
+    "test:form": "node test-apps-script.js",
+    "test:release": "node check-release.js",
+    "test:browser": "node run-tests.js",
+    "test": "npm run test:html && npm run test:form && npm run test:release && npm run test:browser"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "html-validate": "11.30.0",
+    "puppeteer-core": "26.3.0"
+  }
+}

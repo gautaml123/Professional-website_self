@@ -1,0 +1,23 @@
+# Installed packages and test results
+node_modules/
+tests/output/
+
+# Private: never commit
+tests/private-terms.txt
+.env
+.env.*
+*.pem
+*.key
+*service-account*.json
+*serviceAccount*.json
+gha-creds-*.json
+
+# Firebase local state
+.firebase/
+firebase-debug*.log
+
+# Computer and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

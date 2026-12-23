@@ -1,0 +1,29 @@
+{
+  "$comment": "Master profile seed for the future career platform. Public-safe (sanitised) content only. Not used by the website yet.",
+  "version": 1,
+  "person": { "name": "Lokendra Gautam", "location": "Gurugram, India", "linkedin": "https://linkedin.com/in/lokendragautam" },
+  "positioning": "Infrastructure & Platform Engineering | Site Reliability Engineering | Linux | Financial Technology | HFT | Infrastructure Automation",
+  "experienceYears": "12+",
+  "roles": [
+    { "org": "High-Frequency Trading Firm", "title": "Systems Team Lead", "start": "2025-08", "end": null, "sector": "High-frequency trading" },
+    { "org": "TIAA Global Capabilities", "title": "Senior System Administrator", "start": "2017-08", "end": "2025-08", "sector": "Enterprise financial services" },
+    { "org": "Play Games 24x7", "title": "Associate", "start": "2017-03", "end": "2017-08", "sector": "Technology" },
+    { "org": "Capgemini India", "title": "Associate Consultant", "start": "2014-08", "end": "2017-03", "sector": "Global banking client" }
+  ],
+  "achievements": [
+    { "id": "automation-2000", "org": "TIAA Global Capabilities", "metric": "2,000+ servers", "text": "Automated configuration management and software deployment across 2,000+ Linux servers with Ansible and shell scripting." },
+    { "id": "manual-50", "org": "TIAA Global Capabilities", "metric": "~50%", "text": "Reduced manual operational effort through automation." },
+    { "id": "prov-rate", "org": "High-Frequency Trading Firm", "metric": "15–20 servers/hr", "text": "Ansible-based provisioning framework with integrated validation and compliance checks." },
+    { "id": "prov-time", "org": "High-Frequency Trading Firm", "metric": "~2 hrs", "text": "Reduced server build time and eliminated configuration drift." },
+    { "id": "report-93", "org": "High-Frequency Trading Firm", "metric": "93%", "text": "Faster report retrieval after regulatory database migration and LVM/striping storage redesign." },
+    { "id": "netbackup-80", "org": "High-Frequency Trading Firm", "metric": "~80%", "text": "Reduced manual effort on network configuration backups." }
+  ],
+  "certifications": [
+    { "name": "PGP in DevOps", "issuer": "Purdue University / Edureka", "year": 2025 },
+    { "name": "AWS Certified Solutions Architect", "issuer": "Amazon Web Services", "year": 2022 },
+    { "name": "Red Hat Certified System Administrator", "issuer": "Red Hat", "year": 2021 },
+    { "name": "ITIL 4 Foundation", "issuer": "", "year": 2019 },
+    { "name": "L1 Certification in Systems", "issuer": "iGate Global Solutions", "year": 2014 }
+  ],
+  "education": [ { "degree": "B.Tech in Software Engineering", "institution": "SRM Institute of Science and Technology", "start": 2010, "end": 2014 } ]
+}
