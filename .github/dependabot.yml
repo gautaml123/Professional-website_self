@@ -1,0 +1,17 @@
+# Opens pull requests when the test tools or the pinned GitHub Actions have updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /tests
+    schedule:
+      interval: monthly
+    groups:
+      test-tools:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
