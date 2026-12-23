@@ -45,7 +45,7 @@ The scan needs to know which words are confidential, but writing them in the rep
 
 1. In the repository, open **Settings > Secrets and variables > Actions**.
 2. Click **New repository secret**. Name it `PRIVATE_TERMS`.
-3. In the value, put one word per line: each part of your current employer's name, the client name, and anything else that must stay private. Capital letters matter.
+3. In the value, put one word per line: each name or detail that must never appear on the site or in this repository. Capital letters matter.
 4. Click **Add secret**. It appears in the list, and nobody can read it back, including you.
 
 Dependabot's pull requests cannot read this secret. Add the same one under **Settings > Secrets and variables > Dependabot**, or its checks will fail.
@@ -58,6 +58,8 @@ If the secret is missing, the checks fail on purpose. A scan that silently does 
 2. Open the step with the red cross and look for lines starting with `FAIL`.
 3. For browser tests, open the run's **Summary** page and download `browser-test-results` for the screenshots.
 4. Run the same command on your computer, fix the problem, commit and push. The checks restart by themselves.
+
+This repository is public, so anyone can read these logs. The scan therefore reports "private term 2", never the word itself.
 
 A failure stops the later steps in that job. The other job continues, so you see both results.
 

@@ -50,6 +50,7 @@ jobs:
       - name: Check the publishable folder and scan for private data
         run: npm run test:release
         env:
+          REQUIRE_FORM_URL: '1'
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
 
       - name: Check the test tools for known vulnerabilities

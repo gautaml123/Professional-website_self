@@ -17,7 +17,7 @@ apps-script/Code.gs        Contact form backend; pasted into Google Apps Script 
 tests/                     Automated checks (own package.json and lockfile)
 data/profile.json          Master profile seed for a future phase
 tools/og-image.svg         Source of og-image.png
-docs/                      CI_GUIDE.md (how the pipeline works), QA_REPORT.md, DEPLOYMENT_GUIDE.md
+docs/                      CI_GUIDE.md (how the pipeline works), DEPLOYMENT_GUIDE.md
 .github/workflows/ci.yml   Continuous integration
 ```
 
@@ -26,6 +26,7 @@ docs/                      CI_GUIDE.md (how the pipeline works), QA_REPORT.md, D
 
 ## Security rules
 - Never commit secrets, keys, the private terms or the recipient address. Private terms live in the GitHub secret `PRIVATE_TERMS` and in the ignored file `tests/private-terms.txt`.
+- **This repository is public.** Files, commit messages, pull requests and CI logs can be read by anyone.
 - Pin GitHub Actions to full commit SHAs. Give workflows the least permission they need.
 
 ## Design decisions
@@ -36,18 +37,16 @@ docs/                      CI_GUIDE.md (how the pipeline works), QA_REPORT.md, D
 - **Case studies**: accessible WAI-ARIA tabs (arrow keys, Home/End, deep link `#case-N`); each = challenge, problem, contribution, approach, conceptual SVG diagram, technologies, results. All panels visible without JS.
 - **Expertise**: 7 requested categories + Leadership & Governance + Principles card; no proficiency bars.
 - **Motion**: subtle fade-up reveals, one hero line trace; all disabled under `prefers-reduced-motion`.
-- **Contact form**: validates client-side, then POSTs URLSearchParams (simple request, no preflight) to `GOOGLE_APPS_SCRIPT_URL` (main.js). Success only on `{ok:true}` read from the googleusercontent redirect; placeholder URL = "not available yet" message. Honeypot field. Email never auto-revealed.
+- **Contact form**: validates client-side, then POSTs URLSearchParams (simple request, no preflight) to `GOOGLE_APPS_SCRIPT_URL` (main.js). Success only on `{ok:true}` read from the googleusercontent redirect; the live /exec URL is set and is not a secret. Honeypot field. Email never auto-revealed.
 
-## Confidentiality rules (owner, 2026-12-20, revision 2)
-- Current employer never named, in the site or in this repository: shown as "High-Frequency Trading Firm" ("HFT" OK). Earlier employers named (TIAA Global Capabilities, Play Games 24x7, Capgemini India); the Capgemini client is never named. Each role has a role summary.
+## Content and privacy rules
+- Organisation names: use exactly the names and labels already on the page. Do not add others. `PRIVATE_TERMS` enforces this.
 - No SEBI. Oracle only as a skill (Expertise → Linux & Infrastructure).
 - The resume PDF is never modified and never hosted. All resume CTAs → LinkedIn profile (recruiters see the resume there).
 - Email shown only via the "Show email address" click: EMAIL_CODES in main.js (reversed, +7 char codes); never in the HTML. No phone. No plain mailto in the HTML.
 - Form backend: `apps-script/Code.gs` (source only, not in release). doPost validates, limits, rate-limits, MailApp.sendEmail with replyTo; RECIPIENT placeholder `YOUR_EMAIL@gmail.com`. Unit tests: tests/test-apps-script.js.
 - No data-centre locations, exchange connectivity details, IPs or tuning values; diagrams conceptual.
 
-## Content decisions awaiting owner approval
-See docs/QA_REPORT.md §8 (single source of truth).
 
 ## Testing
 From `tests/`: `npm ci`, then `npm test` (everything) or one of `test:html`, `test:form`, `test:release`, `test:browser`. 40 browser checks and 21 contact form unit tests. Details and debugging: `docs/CI_GUIDE.md`.
@@ -57,11 +56,11 @@ From `tests/`: `npm ci`, then `npm test` (everything) or one of `test:html`, `te
 
 - 2026-12-20: Added portrait (assets/img/portrait.webp + .jpg fallback, 800x1000) to hero above a condensed 3-row ledger.
 
-- 2026-12-20 (QA release): removed client name + email + mailto; private-endpoint form; sanitised PDF; a11y fixes (contrast, roles, labels, button types, focus trap); OG PNG, touch icon, robots.txt, responsive portrait srcset; removed example.com canonical; dead CSS removed; QA suite + reports; release folder split from source.
+- 2026-12-20 (QA release): removed email + mailto; private-endpoint form; sanitised PDF; a11y fixes (contrast, roles, labels, button types, focus trap); OG PNG, touch icon, robots.txt, responsive portrait srcset; removed example.com canonical; dead CSS removed; QA suite + reports; release folder split from source.
 
 - 2026-12-20 (revision 2): per owner, reverted all PDF edits and removed the PDF from the site; resume → LinkedIn; organisation names → sector descriptions + role summary lines; SEBI/Oracle removed (Oracle added to skills); scraper-resistant email reveal; form mailto fallback.
 
-- 2026-12-20 (revision 3): restored the TIAA, Play Games 24x7 and Capgemini names; current employer and client stay hidden.
+- 2026-12-20 (revision 3): restored the TIAA, Play Games 24x7 and Capgemini names; organisation labels finalised.
 
 - 2026-12-20 (revision 4): Experience converted to tabs (same pattern as Projects, light theme; #role-N deep links); career strip removed; tab script generalised to all [role=tablist].
 
@@ -71,7 +70,7 @@ From `tests/`: `npm ci`, then `npm test` (everything) or one of `test:html`, `te
 - 2026-12-20 (revision 7): FormSubmit removed; contact form now posts to a Google Apps Script web app (apps-script/Code.gs). No subject field in the UI: subject derived as "Enquiry from Name (Org)". maxlength added to inputs.
 
 ## Pending / future (not implemented by design)
-- Set the live GOOGLE_APPS_SCRIPT_URL in public/assets/js/main.js; add canonical/og:url/absolute og:image + sitemap after domain.
+- Add canonical/og:url/absolute og:image + sitemap after domain.
 - Future platform layers: master profile (start from `data/profile.json`), AI resume customisation, JD analysis, role-specific resumes, LinkedIn suggestions, achievement manager, application tracker, private admin dashboard. Suggested path: keep this site as the public `/` route; add the platform under a separate authenticated app that reads/writes the profile data.
 
 ## How to resume work

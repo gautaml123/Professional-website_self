@@ -3,7 +3,7 @@
  *   1. public/ holds only expected file types, no hidden files, no symbolic links.
  *   2. No keys or tokens in any tracked file.
  *   3. No private terms in any tracked text file.
- *   4. The contact form has its real URL. A warning for now; an error when REQUIRE_FORM_URL=1.
+ *   4. The contact form has its real URL. An error when REQUIRE_FORM_URL=1 (set in CI), otherwise a warning.
  * Usage: node check-release.js
  */
 'use strict';

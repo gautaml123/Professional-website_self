@@ -149,7 +149,7 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   const oracleOutside = await p.evaluate(() => { const ex = document.getElementById('expertise'); return [...document.querySelectorAll('body *')].filter(e => e.children.length === 0 && /oracle/i.test(e.textContent) && !ex.contains(e)).length; });
   const oracleIn = await p.evaluate(() => /Oracle/.test(document.getElementById('expertise').textContent));
   const named = ['TIAA Global Capabilities', 'Play Games 24x7', 'Capgemini India'].filter(w => !txt.includes(w));
-  rec('Content', 'C-AUTO', 'No current-employer or client name, regulator, system locations or phone; earlier employers named; Oracle only in Expertise', 'no private terms, SEBI or phone number; TIAA, Play Games 24x7, Capgemini shown; Oracle only in skills', `banned found=[${banned}]; missing earlier employers=[${named}]; Oracle outside expertise=${oracleOutside}; in expertise=${oracleIn}`, !banned.length && !named.length && oracleOutside === 0 && oracleIn);
+  rec('Content', 'C-AUTO', 'No private terms, regulator, system locations or phone; earlier employers named; Oracle only in Expertise', 'no private terms, SEBI or phone number; TIAA, Play Games 24x7, Capgemini shown; Oracle only in skills', `banned found=[${banned}]; missing earlier employers=[${named}]; Oracle outside expertise=${oracleOutside}; in expertise=${oracleIn}`, !banned.length && !named.length && oracleOutside === 0 && oracleIn);
 
   // Contact form -> Google Apps Script (network mocked: this environment cannot reach Google)
   const MAINJS = fs.readFileSync(path.join(SITE, 'assets/js/main.js'), 'utf8');

@@ -8,7 +8,7 @@
      GOOGLE_APPS_SCRIPT_URL: the Web App /exec URL of apps-script/Code.gs
      (looks like https://script.google.com/macros/s/XXXX/exec). Until it is set,
      the form validates but reports that messaging is not configured. */
-  var GOOGLE_APPS_SCRIPT_URL = 'GOOGLE_APPS_SCRIPT_URL';
+  var GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzoUy5I-ATCSYz6Ga15YQPPk9RvyDf8tlzZzREsJ93_rkZL_Y-jEdNFfW2TP8NPw7eVrA/exec';
   var LINKEDIN_URL = 'https://linkedin.com/in/lokendragautam';
 
   /* ---- Scraper-resistant email ----
