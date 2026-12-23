@@ -6,6 +6,7 @@ Personal portfolio of Lokendra Gautam: one static page in HTML, CSS and plain Ja
 |---|---|
 | `public/` | The website, and the only folder that will be deployed |
 | `tests/` | Automated checks |
+| `deploy/`, `firebase.json` | Firebase tool and hosting settings |
 | `apps-script/` | Contact form backend, pasted into Google Apps Script by hand |
 | `docs/` | Guides. Start with [CI_GUIDE.md](docs/CI_GUIDE.md) |
 | `data/`, `tools/` | Source material that is never published |
@@ -37,4 +38,4 @@ Before the first run, create `tests/private-terms.txt` with one confidential wor
 3. Commit, push and open a pull request to `main`.
 4. Merge when the checks are green and you are happy with the change.
 
-Deployment to Firebase Hosting is not set up yet. Architecture, content rules and history: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+Pull requests get a temporary preview link once [Firebase is set up](docs/FIREBASE_SETUP.md). The live deployment is not set up yet. Architecture, content rules and history: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).

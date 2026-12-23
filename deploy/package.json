@@ -1,0 +1,7 @@
+{
+  "name": "lokendra-gautam-website-deploy",
+  "private": true,
+  "description": "The Firebase command-line tool used by the deployment job. Not part of the website.",
+  "engines": { "node": ">=24.8.0" },
+  "devDependencies": { "firebase-tools": "16.0.1" }
+}
