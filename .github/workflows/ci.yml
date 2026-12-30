@@ -1,5 +1,5 @@
-# Checks every change, then puts pull requests on a temporary Firebase preview link.
-# Nothing here publishes to the live site.
+# Checks every change. Pull requests then get a temporary preview link. Merges to main
+# publish the live site, after the owner approves.
 # Explained step by step in docs/CI_GUIDE.md.
 name: CI
 
@@ -13,9 +13,9 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch cancels the run it replaces.
+# A newer push to a pull request cancels the run it replaces. Runs on main are never cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -164,3 +164,84 @@ jobs:
           url=$(node -e 'const r = require(process.argv[1]).result; console.log(Object.values(r)[0].url)' "$RUNNER_TEMP/deploy.json")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview: $url (expires in 7 days)" >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    name: Production deployment
+    needs: [static, browser]
+    # Only for main, once Firebase is configured. A pull request can never reach this job.
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.FIREBASE_PRODUCTION_PROJECT != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    # One live deployment at a time, and never interrupted halfway.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    # The "production" environment holds the job until the owner clicks Approve.
+    environment:
+      name: production
+      url: https://${{ vars.FIREBASE_PRODUCTION_PROJECT }}.web.app
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse to publish an outdated version
+        run: |
+          latest=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "main has moved on since this run started. Approve the newest run instead."
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install the Firebase tool
+        run: npm ci --ignore-scripts
+        working-directory: deploy
+
+      - name: Replace public/ with the tested copy
+        run: rm -rf public
+
+      - name: Download the tested website
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website
+          path: public
+
+      - name: Sign in to Google without a key
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.PRODUCTION_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PRODUCTION_SERVICE_ACCOUNT }}
+
+      - name: Publish the live site
+        env:
+          PROJECT: ${{ vars.FIREBASE_PRODUCTION_PROJECT }}
+        run: deploy/node_modules/.bin/firebase deploy --only hosting --project "$PROJECT" --message "$GITHUB_SHA"
+
+      - name: Confirm the live site is serving this version
+        env:
+          URL: https://${{ vars.FIREBASE_PRODUCTION_PROJECT }}.web.app
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS -D "$RUNNER_TEMP/headers" -o "$RUNNER_TEMP/index.html" "$URL/" &&
+               cmp -s "$RUNNER_TEMP/index.html" public/index.html &&
+               grep -qi '^content-security-policy:' "$RUNNER_TEMP/headers"; then
+              echo "Live: $URL (version $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "$URL does not serve the version that was just published. See docs/LAUNCH_GUIDE.md, Rolling back."
+          exit 1

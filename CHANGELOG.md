@@ -2,6 +2,9 @@
 
 Significant changes, newest first. Earlier website revisions are listed in `PROJECT_CONTEXT.md`.
 
+## 2026-12-30
+- Added the approved live deployment from `main`, a check that the live site serves the new version, and a launch and rollback guide.
+
 ## 2026-12-23
 - Added Firebase Hosting settings with security headers, preview deployments for pull requests (keyless sign-in) and a setup guide.
 - Imported the website into Git. `public/` replaces the separate source and release folders. The page itself is unchanged, except that the live contact form URL is set.
