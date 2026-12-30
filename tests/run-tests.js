@@ -284,6 +284,14 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
     rec('Hero', 'H-cards-' + w, `Project slides are centred at ${w}px`, 'card within 2px of the centre, text centred', JSON.stringify(c[0]), c.length === 4 && c.every(x => x.off <= 2 && x.align === 'center'));
     await sp.close();
   }
+  const fl = await newPage(); await fl.setViewport({ width: 1440, height: 900 });
+  await fl.goto(BASE, { waitUntil: 'networkidle0' });
+  await fl.evaluate(() => document.querySelectorAll('.slide-dot')[1].click());
+  const anim = () => fl.$eval('.slide.is-active .flow li:nth-child(2)', e => getComputedStyle(e, '::before').animationName);
+  const moving = await anim(); await fl.click('#motion-toggle'); const halted = await anim();
+  const steps = await fl.$$eval('.flow', f => f.map(x => x.children.length));
+  rec('Hero', 'H-flow', 'Each project slide has a flow diagram, and Pause stops its movement', '4 diagrams of 4 steps; animation on, then none', `steps=${steps}, before=${moving}, after=${halted}`, String(steps) === '4,4,4,4' && moving === 'flow-across' && halted === 'none');
+  await fl.close();
   const hp = await newPage(); await hp.setViewport({ width: 1440, height: 900 });
   await hp.goto(BASE, { waitUntil: 'networkidle0' });
   const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
