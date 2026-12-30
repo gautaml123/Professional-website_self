@@ -38,4 +38,4 @@ Before the first run, create `tests/private-terms.txt` with one confidential wor
 3. Commit, push and open a pull request to `main`.
 4. Merge when the checks are green and you are happy with the change.
 
-Pull requests get a temporary preview link once [Firebase is set up](docs/FIREBASE_SETUP.md). The live deployment is not set up yet. Architecture, content rules and history: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+Pull requests get a temporary preview link once [Firebase is set up](docs/FIREBASE_SETUP.md). Merging to `main` publishes the live site after your approval; see the [launch guide](docs/LAUNCH_GUIDE.md), which also covers rollback. Architecture, content rules and history: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
