@@ -2,6 +2,9 @@
 
 Significant changes, newest first. Earlier website revisions are listed in `PROJECT_CONTEXT.md`.
 
+## Unreleased
+- Hero: the photo is on the first screen on phones; an animated server-network background; a "Featured projects" slider that replaces the skill tags; one Pause button for all motion.
+
 ## 2026-12-30
 - Added the approved live deployment from `main`, a check that the live site serves the new version, and a launch and rollback guide.
 

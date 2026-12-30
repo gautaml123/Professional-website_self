@@ -246,6 +246,45 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   rec('Functional', 'F-19', 'No console errors or failed requests during functional tests', '0 errors, 0 failed requests', `errors=${JSON.stringify(p._errors)} failed=${JSON.stringify(p._failed)}`, !p._errors.length && !p._failed.length);
   await p.close();
 
+  /* ---------------- Hero: photo, slides, motion ---------------- */
+  for (const [w, h] of [[390, 844], [320, 640]]) {
+    const fp = await newPage(); await fp.setViewport({ width: w, height: h });
+    await fp.goto(BASE, { waitUntil: 'networkidle0' });
+    const v = await fp.evaluate(() => ({ photo: document.querySelector('.portrait img').getBoundingClientRect().bottom, h1: document.querySelector('h1').getBoundingClientRect().top, vh: innerHeight }));
+    rec('Hero', 'H-' + w, `Photo and headline are on the first screen at ${w}px`, 'photo fully visible and headline starts above the fold', `photo bottom=${Math.round(v.photo)}, h1 top=${Math.round(v.h1)}, screen=${v.vh}`, v.photo < v.vh && v.h1 < v.vh - 60);
+    await fp.screenshot({ path: path.join(OUT, `hero-first-screen-${w}.png`) });
+    await fp.close();
+  }
+  for (const [w, h] of [[1440, 900], [1366, 768]]) {
+    const dp2 = await newPage(); await dp2.setViewport({ width: w, height: h });
+    await dp2.goto(BASE, { waitUntil: 'networkidle0' });
+    const bottom = await dp2.$eval('#hero-slides', e => Math.round(e.getBoundingClientRect().bottom));
+    rec('Hero', 'H-fold-' + w, `Project slides are fully visible without scrolling at ${w}x${h}`, `slides end above ${h}px`, bottom, bottom <= h);
+    await dp2.screenshot({ path: path.join(OUT, `hero-desktop-${w}.png`) });
+    await dp2.close();
+  }
+  const hp = await newPage(); await hp.setViewport({ width: 1440, height: 900 });
+  await hp.goto(BASE, { waitUntil: 'networkidle0' });
+  const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
+  const pixels = () => hp.$eval('#hero-canvas', c => c.toDataURL());
+  const a0 = await pixels(); await sleep(400); const a1 = await pixels();
+  await sleep(6000); const auto = await active();
+  await hp.click('#motion-toggle'); await hp.mouse.move(1400, 880);
+  const b0 = await pixels(); await sleep(400); const b1 = await pixels();
+  const stopped = await active(); await sleep(6500); const still = await active();
+  rec('Hero', 'H-motion', 'Background and slides move, and "Pause motion" stops both', 'canvas changes and slide advances; after pause neither changes', `moving=${a0 !== a1}, slide after 6s=${auto}, paused canvas static=${b0 === b1}, slide ${stopped} -> ${still}`, a0 !== a1 && auto === 1 && b0 === b1 && stopped === still);
+  await hp.click('.slide-next'); const nxt = await active();
+  await hp.click('.slide.is-active a[data-case]'); await sleep(900);
+  const opened = await hp.evaluate(() => { const c = document.querySelector('.slide.is-active a').getAttribute('data-case'); return !document.getElementById('case-' + c).hidden && document.getElementById('projects').getBoundingClientRect().top < innerHeight / 2; });
+  rec('Hero', 'H-slides', 'Slide buttons work and a slide opens its case study', 'next advances one; link shows the matching case study', `after next=${nxt}, case opened=${opened}`, nxt === (still + 1) % 4 && opened);
+  await hp.close();
+  const hr = await newPage(); await hr.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await hr.setViewport({ width: 1440, height: 900 }); await hr.goto(BASE, { waitUntil: 'networkidle0' });
+  const c0 = await hr.$eval('#hero-canvas', c => c.toDataURL()); await sleep(6500);
+  const calm = await hr.evaluate(c0 => ({ same: document.getElementById('hero-canvas').toDataURL() === c0, first: document.querySelector('.slide').classList.contains('is-active') }), c0);
+  rec('Hero', 'H-reduced', 'prefers-reduced-motion: nothing moves on its own', 'static background, first slide stays', JSON.stringify(calm), calm.same && calm.first);
+  await hr.close();
+
   /* ---------------- Responsive ---------------- */
   for (const [w, h, name] of WIDTHS) {
     const rp = await newPage(); await rp.setViewport({ width: w, height: h });

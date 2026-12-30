@@ -23,7 +23,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" type="image/webp" href="assets/img/portrait.webp" imagesrcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" imagesizes="(min-width: 1000px) 420px, (min-width: 480px) 420px, 92vw">
+  <link rel="preload" as="image" type="image/webp" href="assets/img/portrait.webp" imagesrcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" imagesizes="(min-width: 1000px) 420px, 128px">
   <link rel="stylesheet" href="assets/css/main.css">
   <script>document.documentElement.classList.replace('no-js','js');</script>
   <script type="application/ld+json">
@@ -63,6 +63,7 @@
 <!-- ===================== A. Home ===================== -->
 <section class="hero" id="home" aria-labelledby="hero-title">
   <div class="hero-bg" aria-hidden="true">
+    <canvas id="hero-canvas"></canvas>
   </div>
   <div class="container hero-grid">
     <div>
@@ -75,15 +76,49 @@
         <a class="btn btn-outline" href="https://linkedin.com/in/lokendragautam" target="_blank" rel="noopener noreferrer">Resume &amp; profile on LinkedIn <span aria-hidden="true">↗</span></a>
         <a class="btn btn-text" href="#contact">Get in touch <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-      <ul class="hero-spec">
-        <li>Linux Infrastructure</li><li>Infrastructure Automation</li><li>Site Reliability</li><li>Performance Engineering</li><li>Python · Ansible · IaC</li><li>AWS · Terraform</li>
-      </ul>
+      <div class="hero-slides" id="hero-slides" role="group" aria-roledescription="carousel" aria-label="Featured projects">
+        <div class="slides">
+          <div class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Infrastructure provisioning automation</p>
+            <p class="slide-result"><strong>~2 hrs</strong> removed from each server build</p>
+            <a class="slide-link" href="#case-1" data-case="1">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Financial database migration</p>
+            <p class="slide-result"><strong>93%</strong> faster report retrieval</p>
+            <a class="slide-link" href="#case-3" data-case="3">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Network configuration backup automation</p>
+            <p class="slide-result"><strong>~80%</strong> reduction in manual effort</p>
+            <a class="slide-link" href="#case-5" data-case="5">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Cloud-native automation platform</p>
+            <p class="slide-result"><strong>End-to-end IaC</strong> infrastructure defined as code</p>
+            <a class="slide-link" href="#case-6" data-case="6">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide-controls">
+          <button type="button" class="slide-prev" aria-label="Previous project">‹</button>
+          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 1</span></button>
+          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 2</span></button>
+          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 3</span></button>
+          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 4</span></button>
+          <button type="button" class="slide-next" aria-label="Next project">›</button>
+          <button type="button" id="motion-toggle">Pause motion</button>
+        </div>
+      </div>
     </div>
 
     <aside class="hero-profile" aria-label="Professional summary">
       <figure class="portrait">
         <picture>
-          <source srcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" sizes="(min-width: 1000px) 420px, (min-width: 480px) 420px, 92vw" type="image/webp">
+          <source srcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" sizes="(min-width: 1000px) 420px, 128px" type="image/webp">
           <img src="assets/img/portrait.jpg" width="800" height="1000" alt="Portrait of Lokendra Gautam" fetchpriority="high">
         </picture>
       </figure>
@@ -618,5 +653,6 @@
 </footer>
 
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/hero.js" defer></script>
 </body>
 </html>
