@@ -3,6 +3,7 @@
 Significant changes, newest first. Earlier website revisions are listed in `PROJECT_CONTEXT.md`.
 
 ## 2026-12-23
+- Added Firebase Hosting settings with security headers, preview deployments for pull requests (keyless sign-in) and a setup guide.
 - Imported the website into Git. `public/` replaces the separate source and release folders. The page itself is unchanged, except that the live contact form URL is set.
 - The privacy scan reads its word list from a secret.
 - Added continuous integration: HTML validation, contact form tests, publishable-folder and secret scan, dependency audit, browser tests.

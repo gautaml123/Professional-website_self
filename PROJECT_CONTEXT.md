@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT — Lokendra Gautam Professional Website
 
 ## Status
-Site complete; contact form confirmed working live by the owner. CI/CD is being built in checkpoints: 1 assessment (done), 2 CI (this layout and `ci.yml`), 3 Firebase preview deployments, 4 production deployment, 5 handover docs. Nothing deploys yet.
+Site complete; contact form confirmed working live by the owner. CI/CD is being built in checkpoints: 1 assessment (done), 2 CI (this layout and `ci.yml`), 3 Firebase preview deployments, 4 production deployment, 5 handover docs. Previews deploy once the owner finishes docs/FIREBASE_SETUP.md; nothing publishes live yet.
 
 ## Architecture
 Static site, no build step, no runtime dependencies. The only external request is the contact form's POST to Google Apps Script.
@@ -15,10 +15,12 @@ public/                    THE WEBSITE. The only folder that will ever be deploy
   assets/fonts/  assets/img/
 apps-script/Code.gs        Contact form backend; pasted into Google Apps Script by the owner
 tests/                     Automated checks (own package.json and lockfile)
+deploy/                    Locked firebase-tools, used only by the deployment job
+firebase.json              Hosting settings and security headers (the tests serve with these)
 data/profile.json          Master profile seed for a future phase
 tools/og-image.svg         Source of og-image.png
-docs/                      CI_GUIDE.md (how the pipeline works), DEPLOYMENT_GUIDE.md
-.github/workflows/ci.yml   Continuous integration
+docs/                      CI_GUIDE.md (how the pipeline works), FIREBASE_SETUP.md, DEPLOYMENT_GUIDE.md
+.github/workflows/ci.yml   Checks, then preview deployment for pull requests
 ```
 
 ## Git workflow

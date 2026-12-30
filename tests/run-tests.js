@@ -18,12 +18,20 @@ const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 fs.mkdirSync(OUT, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf', '.txt': 'text/plain', '.json': 'application/json' };
+// Serve with the headers from firebase.json, so a header that breaks the site fails here and not in production.
+// As on Firebase, when two rules set the same header the later rule wins.
+const HEADER_RULES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'firebase.json'), 'utf8')).hosting.headers;
+function headersFor(url) {
+  const out = {};
+  for (const rule of HEADER_RULES) if (path.posix.matchesGlob(url, rule.source)) for (const h of rule.headers) out[h.key] = h.value;
+  return out;
+}
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const f = path.join(SITE, p);
   if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  res.writeHead(200, Object.assign({ 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }, headersFor(p)));
   fs.createReadStream(f).pipe(res);
 });
 
@@ -57,6 +65,12 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   const resp = await p.goto(BASE, { waitUntil: 'networkidle0' });
   const t0 = await p.evaluate(() => ({ title: document.title, h1: document.querySelectorAll('h1').length, sections: [...document.querySelectorAll('main section[id]')].map(s => s.id) }));
   rec('Functional', 'F-01', 'Homepage loads over HTTP', '200, title set, one h1, 8 sections', `${resp.status()}, h1=${t0.h1}, sections=${t0.sections.join(',')}`, resp.status() === 200 && t0.title && t0.h1 === 1 && t0.sections.length === 8);
+
+  const sent = resp.headers();
+  const font = (await fetch(BASE + 'assets/fonts/inter.woff2')).headers.get('cache-control');
+  rec('Security', 'S-01', 'Security and caching headers from firebase.json are served', 'CSP, nosniff, referrer and permissions policies; HTML re-checked each visit; fonts cached a year',
+    `csp=${!!sent['content-security-policy']}, nosniff=${sent['x-content-type-options']}, html cache=${sent['cache-control']}, font cache=${font}`,
+    /default-src 'self'/.test(sent['content-security-policy'] || '') && sent['x-content-type-options'] === 'nosniff' && !!sent['referrer-policy'] && !!sent['permissions-policy'] && sent['cache-control'] === 'no-cache' && /31536000/.test(font));
 
   const navIds = await p.$$eval('.nav-links a', as => as.map(a => a.getAttribute('href')));
   const navBad = [];

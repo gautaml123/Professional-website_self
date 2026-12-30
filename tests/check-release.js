@@ -3,7 +3,8 @@
  *   1. public/ holds only expected file types, no hidden files, no symbolic links.
  *   2. No keys or tokens in any tracked file.
  *   3. No private terms in any tracked text file.
- *   4. The contact form has its real URL. An error when REQUIRE_FORM_URL=1 (set in CI), otherwise a warning.
+ *   4. firebase.json publishes only public/ and runs no commands during deployment.
+ *   5. The contact form has its real URL. An error when REQUIRE_FORM_URL=1 (set in CI), otherwise a warning.
  * Usage: node check-release.js
  */
 'use strict';
@@ -54,6 +55,11 @@ for (const f of repoFiles) {
   for (const [name, re] of SECRETS) if (re.test(text)) errors.push(`${f}: looks like it contains a ${name}`);
   for (const hit of findTerms(text, terms)) errors.push(`${f}: contains ${hit}`);
 }
+
+// A predeploy hook is a command that would run with deployment credentials.
+const hosting = JSON.parse(fs.readFileSync(path.join(ROOT, 'firebase.json'), 'utf8'));
+if (/"(pre|post)deploy"/.test(JSON.stringify(hosting))) errors.push('firebase.json: predeploy and postdeploy commands are not allowed');
+if (!hosting.hosting || hosting.hosting.public !== 'public') errors.push('firebase.json: hosting.public must be "public"');
 
 const mainJs = path.join(PUBLIC, 'assets/js/main.js');
 if (fs.existsSync(mainJs) && !/GOOGLE_APPS_SCRIPT_URL = 'https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec'/.test(fs.readFileSync(mainJs, 'utf8'))) {

@@ -1,6 +1,6 @@
 # How the CI pipeline works
 
-CI (continuous integration) answers one question for every change: **is this safe to merge?** It never deploys. The file that defines it is `.github/workflows/ci.yml`.
+CI (continuous integration) answers one question for every change: **is this safe to merge?** After the checks, pull requests also get a preview deployment (see [FIREBASE_SETUP.md](FIREBASE_SETUP.md)). Nothing here publishes to the live site. The file that defines it is `.github/workflows/ci.yml`.
 
 ## The words, using this project
 
@@ -11,7 +11,7 @@ CI (continuous integration) answers one question for every change: **is this saf
 | **Pull request** | A request to move a branch into `main`. Checks and your review happen here |
 | **Workflow** | The YAML file. GitHub reads every file in `.github/workflows/` |
 | **Trigger** (`on:`) | When it runs: a pull request to `main`, or a push to `main` (which includes a merge) |
-| **Job** | A group of steps on one computer. We have two, running at the same time |
+| **Job** | A group of steps on one computer. The two check jobs run at the same time; the preview job waits for both (`needs:`) |
 | **Runner** | The temporary Linux computer GitHub starts for a job and deletes afterwards |
 | **Step** | One command (`run:`) or one ready-made action (`uses:`) |
 | **Environment variable** (`env:`) | A named value handed to a step |
