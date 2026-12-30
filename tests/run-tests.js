@@ -277,6 +277,13 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
     rec('Hero', 'H-facts-' + w, `Details beside the photo are top-aligned and compact at ${w}px`, 'starts at the photo top; gaps of 8px or less', JSON.stringify(f), Math.abs(f.offset) <= 2 && f.gaps.every(g => g <= 8));
     await lp.close();
   }
+  for (const w of [390, 1440]) {
+    const sp = await newPage(); await sp.setViewport({ width: w, height: 900 });
+    await sp.goto(BASE, { waitUntil: 'networkidle0' });
+    const c = await sp.evaluate(() => { const mid = e => { const b = e.getBoundingClientRect(); return (b.left + b.right) / 2; }; const box = document.querySelector('.slides'); return [...document.querySelectorAll('.slide-card')].map(k => ({ off: Math.round(Math.abs(mid(k) - mid(box))), align: getComputedStyle(k).textAlign })); });
+    rec('Hero', 'H-cards-' + w, `Project slides are centred at ${w}px`, 'card within 2px of the centre, text centred', JSON.stringify(c[0]), c.length === 4 && c.every(x => x.off <= 2 && x.align === 'center'));
+    await sp.close();
+  }
   const hp = await newPage(); await hp.setViewport({ width: 1440, height: 900 });
   await hp.goto(BASE, { waitUntil: 'networkidle0' });
   const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
