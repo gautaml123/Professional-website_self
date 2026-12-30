@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# After you have a domain, add your sitemap here, e.g.:
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://lokendra-gautam.web.app/sitemap.xml

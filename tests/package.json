@@ -4,7 +4,7 @@
   "description": "Automated checks for the static site. Not part of the deployed website.",
   "engines": { "node": ">=24.8.0" },
   "scripts": {
-    "test:html": "html-validate --config htmlvalidate.json ../public/index.html",
+    "test:html": "html-validate --config htmlvalidate.json ../public/index.html ../public/404.html",
     "test:form": "node test-apps-script.js",
     "test:release": "node check-release.js",
     "test:browser": "node run-tests.js",
