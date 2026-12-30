@@ -1,4 +1,4 @@
-/* Hero: animated network background and project slides. No dependencies. */
+/* Hero: animated network background and the introduction/project slider. No dependencies. */
 (function () {
   'use strict';
   var doc = document;
@@ -90,13 +90,20 @@
     });
   }
 
+  /* The introduction stays longer than the project slides */
+  function schedule(run) {
+    clearTimeout(timer); timer = 0;
+    if (slides.length && run && !held) {
+      timer = setTimeout(function () { show(current + 1); schedule(true); }, current === 0 ? 10000 : 6000);
+    }
+  }
+
   /* One place decides what is moving, so the Pause button stops everything. */
   function sync() {
     var run = !paused && onScreen && !doc.hidden;
     cancelAnimationFrame(frame); frame = 0;
     if (ctx && run) { last = performance.now(); frame = requestAnimationFrame(tick); }
-    clearInterval(timer); timer = 0;
-    if (slides.length && run && !held) timer = setInterval(function () { show(current + 1); }, 6000);
+    schedule(run);
     if (motionBtn) {
       motionBtn.textContent = paused ? 'Play motion' : 'Pause motion';
       hero.setAttribute('data-motion', run ? 'on' : 'off');
@@ -110,8 +117,13 @@
     box.querySelector('.slide-next').addEventListener('click', function () { show(current + 1); sync(); });
     dots.forEach(function (d, n) { d.addEventListener('click', function () { show(n); sync(); }); });
     /* Do not move the slide while someone is reading or using it */
-    box.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { held = true; sync(); } });
-    box.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { held = false; sync(); } });
+    function hover(e, over) {
+      if (e.pointerType !== 'mouse') return;
+      var next = over && !!e.target.closest('.slide-card, .slide-controls');
+      if (next !== held) { held = next; sync(); }
+    }
+    box.addEventListener('pointerover', function (e) { hover(e, true); });
+    box.addEventListener('pointerleave', function (e) { hover(e, false); });
     box.addEventListener('focusin', function () { held = true; sync(); });
     box.addEventListener('focusout', function (e) { if (!box.contains(e.relatedTarget)) { held = false; sync(); } });
     var startX = null;

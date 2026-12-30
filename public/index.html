@@ -65,71 +65,96 @@
   <div class="hero-bg" aria-hidden="true">
     <canvas id="hero-canvas"></canvas>
   </div>
-  <div class="container hero-grid">
-    <div>
-      <p class="hero-name"><strong>Lokendra Gautam</strong><span class="sep" aria-hidden="true"></span>Systems Team Lead<span class="sep" aria-hidden="true"></span>High-Frequency Trading</p>
-      <h1 class="h-display" id="hero-title">Engineering high-performance infrastructure. <em>Building reliability at scale.</em></h1>
-      <p class="lede">12+ years of experience across enterprise financial services, infrastructure engineering and high-performance technology environments, specialising in Linux, infrastructure automation, platform reliability and operational excellence.</p>
-      <div class="hero-actions">
+  <div class="container hero-stage">
+    <div class="hero-slides" id="hero-slides" role="group" aria-roledescription="carousel" aria-label="Introduction and featured projects">
+      <div class="slides">
+        <div class="slide slide-intro is-active" role="group" aria-roledescription="slide" aria-label="1 of 5">
+          <div class="intro-text">
+            <h1 class="h-display" id="hero-title">Engineering high-performance infrastructure. <em>Building reliability at scale.</em></h1>
+            <p class="lede"><span class="lede-full">12+ years of experience across enterprise financial services, infrastructure engineering and high-performance technology environments, specialising in Linux, infrastructure automation, platform reliability and operational excellence.</span><span class="lede-short">12+ years across financial services and high-performance environments: Linux, automation and reliability.</span></p>
+          </div>
+          <aside class="hero-profile" aria-label="Professional summary">
+  <figure class="portrait">
+    <picture>
+      <source srcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" sizes="(min-width: 1000px) 420px, 128px" type="image/webp">
+      <img src="assets/img/portrait.jpg" width="800" height="1000" alt="Portrait of Lokendra Gautam" fetchpriority="high">
+    </picture>
+  </figure>
+  <div class="ledger">
+    <dl>
+      <div class="ledger-row"><dt>Experience</dt><dd class="big">12+<span>years</span></dd></div>
+      <div class="ledger-row"><dt>Current</dt><dd>Systems Team Lead<br><span style="color:var(--silver)">High-frequency trading</span></dd></div>
+      <div class="ledger-row"><dt>Based</dt><dd>Gurugram, India</dd></div>
+    </dl>
+  </div>
+</aside>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="2 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Infrastructure provisioning automation</p>
+            <p class="slide-result"><strong>~2 hrs</strong> removed from each server build</p>
+            <dl class="slide-story">
+              <div><dt>Problem</dt><dd>Server builds were long and hands-on, and hosts drifted apart.</dd></div>
+              <div><dt>What I did</dt><dd>Architected an Ansible provisioning framework with built-in compliance checks.</dd></div>
+            </dl>
+            <a class="slide-link" href="#case-1" data-case="1">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="3 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Financial database migration</p>
+            <p class="slide-result"><strong>93%</strong> faster report retrieval</p>
+            <dl class="slide-story">
+              <div><dt>Problem</dt><dd>Regulation required moving a financial database, and report retrieval was slow.</dd></div>
+              <div><dt>What I did</dt><dd>Migrated it and redesigned storage with LVM and disk striping.</dd></div>
+            </dl>
+            <a class="slide-link" href="#case-3" data-case="3">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="4 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Network configuration backup automation</p>
+            <p class="slide-result"><strong>~80%</strong> reduction in manual effort</p>
+            <dl class="slide-story">
+              <div><dt>Problem</dt><dd>Backing up multi-vendor network configuration by hand was slow and hid changes.</dd></div>
+              <div><dt>What I did</dt><dd>Automated collection into a maintained archive for review and recovery.</dd></div>
+            </dl>
+            <a class="slide-link" href="#case-5" data-case="5">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="5 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Cloud-native automation platform</p>
+            <p class="slide-result"><strong>End-to-end IaC</strong> infrastructure defined as code</p>
+            <dl class="slide-story">
+              <div><dt>Problem</dt><dd>Deliver infrastructure and applications with no manual steps.</dd></div>
+              <div><dt>What I did</dt><dd>Built it end to end on AWS with Terraform, Kubernetes and Jenkins.</dd></div>
+            </dl>
+            <a class="slide-link" href="#case-6" data-case="6">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="slide-controls">
+        <button type="button" class="slide-prev" aria-label="Previous slide">‹</button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 1</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 2</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 3</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 4</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 5</span></button>
+        <button type="button" class="slide-next" aria-label="Next slide">›</button>
+        <button type="button" id="motion-toggle">Pause motion</button>
+      </div>
+    </div>
+    <div class="hero-actions">
         <a class="btn btn-primary" href="#projects">Explore my work
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4"/></svg></a>
         <a class="btn btn-outline" href="https://linkedin.com/in/lokendragautam" target="_blank" rel="noopener noreferrer">Resume &amp; profile on LinkedIn <span aria-hidden="true">↗</span></a>
         <a class="btn btn-text" href="#contact">Get in touch <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-slides" id="hero-slides" role="group" aria-roledescription="carousel" aria-label="Featured projects">
-        <div class="slides">
-          <div class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
-            <p class="slide-kicker">Featured project</p>
-            <p class="slide-title">Infrastructure provisioning automation</p>
-            <p class="slide-result"><strong>~2 hrs</strong> removed from each server build</p>
-            <a class="slide-link" href="#case-1" data-case="1">Read case study <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
-            <p class="slide-kicker">Featured project</p>
-            <p class="slide-title">Financial database migration</p>
-            <p class="slide-result"><strong>93%</strong> faster report retrieval</p>
-            <a class="slide-link" href="#case-3" data-case="3">Read case study <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
-            <p class="slide-kicker">Featured project</p>
-            <p class="slide-title">Network configuration backup automation</p>
-            <p class="slide-result"><strong>~80%</strong> reduction in manual effort</p>
-            <a class="slide-link" href="#case-5" data-case="5">Read case study <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
-            <p class="slide-kicker">Featured project</p>
-            <p class="slide-title">Cloud-native automation platform</p>
-            <p class="slide-result"><strong>End-to-end IaC</strong> infrastructure defined as code</p>
-            <a class="slide-link" href="#case-6" data-case="6">Read case study <span aria-hidden="true">→</span></a>
-          </div>
-        </div>
-        <div class="slide-controls">
-          <button type="button" class="slide-prev" aria-label="Previous project">‹</button>
-          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 1</span></button>
-          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 2</span></button>
-          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 3</span></button>
-          <button type="button" class="slide-dot"><span class="visually-hidden">Show project 4</span></button>
-          <button type="button" class="slide-next" aria-label="Next project">›</button>
-          <button type="button" id="motion-toggle">Pause motion</button>
-        </div>
-      </div>
-    </div>
-
-    <aside class="hero-profile" aria-label="Professional summary">
-      <figure class="portrait">
-        <picture>
-          <source srcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" sizes="(min-width: 1000px) 420px, 128px" type="image/webp">
-          <img src="assets/img/portrait.jpg" width="800" height="1000" alt="Portrait of Lokendra Gautam" fetchpriority="high">
-        </picture>
-      </figure>
-      <div class="ledger">
-        <dl>
-          <div class="ledger-row"><dt>Experience</dt><dd class="big">12+<span>years</span></dd></div>
-          <div class="ledger-row"><dt>Current</dt><dd>Systems Team Lead<br><span style="color:var(--silver)">High-frequency trading</span></dd></div>
-          <div class="ledger-row"><dt>Based</dt><dd>Gurugram, India</dd></div>
-        </dl>
-      </div>
-    </aside>
   </div>
   <div class="scroll-cue" aria-hidden="true">Scroll</div>
 </section>

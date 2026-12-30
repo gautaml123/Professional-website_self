@@ -258,8 +258,8 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   for (const [w, h] of [[1440, 900], [1366, 768]]) {
     const dp2 = await newPage(); await dp2.setViewport({ width: w, height: h });
     await dp2.goto(BASE, { waitUntil: 'networkidle0' });
-    const bottom = await dp2.$eval('#hero-slides', e => Math.round(e.getBoundingClientRect().bottom));
-    rec('Hero', 'H-fold-' + w, `Project slides are fully visible without scrolling at ${w}x${h}`, `slides end above ${h}px`, bottom, bottom <= h);
+    const bottom = await dp2.$eval('.hero-actions', e => Math.round(e.getBoundingClientRect().bottom));
+    rec('Hero', 'H-fold-' + w, `Slider and hero buttons are visible without scrolling at ${w}x${h}`, `buttons end above ${h}px`, bottom, bottom <= h);
     await dp2.screenshot({ path: path.join(OUT, `hero-desktop-${w}.png`) });
     await dp2.close();
   }
@@ -268,15 +268,15 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
   const pixels = () => hp.$eval('#hero-canvas', c => c.toDataURL());
   const a0 = await pixels(); await sleep(400); const a1 = await pixels();
-  await sleep(6000); const auto = await active();
+  await sleep(8000); const early = await active(); await sleep(2500); const auto = await active();
   await hp.click('#motion-toggle'); await hp.mouse.move(1400, 880);
   const b0 = await pixels(); await sleep(400); const b1 = await pixels();
   const stopped = await active(); await sleep(6500); const still = await active();
-  rec('Hero', 'H-motion', 'Background and slides move, and "Pause motion" stops both', 'canvas changes and slide advances; after pause neither changes', `moving=${a0 !== a1}, slide after 6s=${auto}, paused canvas static=${b0 === b1}, slide ${stopped} -> ${still}`, a0 !== a1 && auto === 1 && b0 === b1 && stopped === still);
+  rec('Hero', 'H-motion', 'Background and slides move, and "Pause motion" stops both', 'canvas changes; intro holds about 10s then advances; after pause neither changes', `moving=${a0 !== a1}, slide at 8s=${early}, after 10s=${auto}, paused canvas static=${b0 === b1}, slide ${stopped} -> ${still}`, a0 !== a1 && early === 0 && auto === 1 && b0 === b1 && stopped === still);
   await hp.click('.slide-next'); const nxt = await active();
   await hp.click('.slide.is-active a[data-case]'); await sleep(900);
   const opened = await hp.evaluate(() => { const c = document.querySelector('.slide.is-active a').getAttribute('data-case'); return !document.getElementById('case-' + c).hidden && document.getElementById('projects').getBoundingClientRect().top < innerHeight / 2; });
-  rec('Hero', 'H-slides', 'Slide buttons work and a slide opens its case study', 'next advances one; link shows the matching case study', `after next=${nxt}, case opened=${opened}`, nxt === (still + 1) % 4 && opened);
+  rec('Hero', 'H-slides', 'Slide buttons work and a slide opens its case study', 'next advances one; link shows the matching case study', `after next=${nxt}, case opened=${opened}`, nxt === (still + 1) % 5 && opened);
   await hp.close();
   const hr = await newPage(); await hr.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await hr.setViewport({ width: 1440, height: 900 }); await hr.goto(BASE, { waitUntil: 'networkidle0' });
