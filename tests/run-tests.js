@@ -263,16 +263,23 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
     await dp2.screenshot({ path: path.join(OUT, `hero-desktop-${w}.png`) });
     await dp2.close();
   }
+  for (const w of [320, 390, 1440]) {
+    const cp = await newPage(); await cp.setViewport({ width: w, height: 844 });
+    await cp.goto(BASE, { waitUntil: 'networkidle0' });
+    const c = await cp.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const box = r('.slide-controls'), a = r('.slide-prev'), b = r('.slide-next'), m = r('#motion-toggle'); return { off: Math.abs((a.left + b.right) / 2 - (box.left + box.right) / 2), gap: m.left - b.right }; });
+    rec('Hero', 'H-centre-' + w, `Slide controls are centred and clear of Pause at ${w}px`, 'centre offset under 2px, no overlap', `offset=${c.off.toFixed(1)}, gap=${Math.round(c.gap)}`, c.off < 2 && c.gap >= 0);
+    await cp.close();
+  }
   const hp = await newPage(); await hp.setViewport({ width: 1440, height: 900 });
   await hp.goto(BASE, { waitUntil: 'networkidle0' });
   const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
   const pixels = () => hp.$eval('#hero-canvas', c => c.toDataURL());
   const a0 = await pixels(); await sleep(400); const a1 = await pixels();
-  await sleep(8000); const early = await active(); await sleep(2500); const auto = await active();
+  await sleep(13000); const early = await active(); await sleep(2500); const auto = await active();
   await hp.click('#motion-toggle'); await hp.mouse.move(1400, 880);
   const b0 = await pixels(); await sleep(400); const b1 = await pixels();
   const stopped = await active(); await sleep(6500); const still = await active();
-  rec('Hero', 'H-motion', 'Background and slides move, and "Pause motion" stops both', 'canvas changes; intro holds about 10s then advances; after pause neither changes', `moving=${a0 !== a1}, slide at 8s=${early}, after 10s=${auto}, paused canvas static=${b0 === b1}, slide ${stopped} -> ${still}`, a0 !== a1 && early === 0 && auto === 1 && b0 === b1 && stopped === still);
+  rec('Hero', 'H-motion', 'Background and slides move, and the Pause button stops both', 'canvas changes; intro holds about 15s then advances; after pause neither changes', `moving=${a0 !== a1}, slide at 13s=${early}, after 15s=${auto}, paused canvas static=${b0 === b1}, slide ${stopped} -> ${still}`, a0 !== a1 && early === 0 && auto === 1 && b0 === b1 && stopped === still);
   await hp.click('.slide-next'); const nxt = await active();
   await hp.click('.slide.is-active a[data-case]'); await sleep(900);
   const opened = await hp.evaluate(() => { const c = document.querySelector('.slide.is-active a').getAttribute('data-case'); return !document.getElementById('case-' + c).hidden && document.getElementById('projects').getBoundingClientRect().top < innerHeight / 2; });

@@ -94,7 +94,7 @@
   function schedule(run) {
     clearTimeout(timer); timer = 0;
     if (slides.length && run && !held) {
-      timer = setTimeout(function () { show(current + 1); schedule(true); }, current === 0 ? 10000 : 6000);
+      timer = setTimeout(function () { show(current + 1); schedule(true); }, current === 0 ? 15000 : 6000);
     }
   }
 
@@ -105,7 +105,8 @@
     if (ctx && run) { last = performance.now(); frame = requestAnimationFrame(tick); }
     schedule(run);
     if (motionBtn) {
-      motionBtn.textContent = paused ? 'Play motion' : 'Pause motion';
+      motionBtn.textContent = paused ? 'Play' : 'Pause';
+      motionBtn.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
       hero.setAttribute('data-motion', run ? 'on' : 'off');
     }
   }
