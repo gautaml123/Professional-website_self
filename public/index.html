@@ -23,7 +23,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" type="image/webp" href="assets/img/portrait.webp" imagesrcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" imagesizes="(min-width: 1000px) 420px, (min-width: 480px) 420px, 92vw">
+  <link rel="preload" as="image" type="image/webp" href="assets/img/portrait.webp" imagesrcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" imagesizes="(min-width: 1000px) 420px, 128px">
   <link rel="stylesheet" href="assets/css/main.css">
   <script>document.documentElement.classList.replace('no-js','js');</script>
   <script type="application/ld+json">
@@ -63,38 +63,106 @@
 <!-- ===================== A. Home ===================== -->
 <section class="hero" id="home" aria-labelledby="hero-title">
   <div class="hero-bg" aria-hidden="true">
+    <canvas id="hero-canvas"></canvas>
   </div>
-  <div class="container hero-grid">
-    <div>
-      <p class="hero-name"><strong>Lokendra Gautam</strong><span class="sep" aria-hidden="true"></span>Systems Team Lead<span class="sep" aria-hidden="true"></span>High-Frequency Trading</p>
-      <h1 class="h-display" id="hero-title">Engineering high-performance infrastructure. <em>Building reliability at scale.</em></h1>
-      <p class="lede">12+ years of experience across enterprise financial services, infrastructure engineering and high-performance technology environments, specialising in Linux, infrastructure automation, platform reliability and operational excellence.</p>
-      <div class="hero-actions">
+  <div class="container hero-stage">
+    <div class="hero-slides" id="hero-slides" role="group" aria-roledescription="carousel" aria-label="Introduction and featured projects">
+      <div class="slides">
+        <div class="slide slide-intro is-active" role="group" aria-roledescription="slide" aria-label="1 of 5">
+          <div class="intro-text">
+            <h1 class="h-display" id="hero-title">Engineering high-performance infrastructure. <em>Building reliability at scale.</em></h1>
+            <p class="lede"><span class="lede-full">12+ years of experience across enterprise financial services, infrastructure engineering and high-performance technology environments, specialising in Linux, infrastructure automation, platform reliability and operational excellence.</span><span class="lede-short">12+ years across financial services and high-performance environments: Linux, automation and reliability.</span></p>
+          </div>
+          <aside class="hero-profile" aria-label="Professional summary">
+  <figure class="portrait">
+    <picture>
+      <source srcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" sizes="(min-width: 1000px) 420px, 128px" type="image/webp">
+      <img src="assets/img/portrait.jpg" width="800" height="1000" alt="Portrait of Lokendra Gautam" fetchpriority="high">
+    </picture>
+  </figure>
+  <div class="ledger">
+    <dl>
+      <div class="ledger-row"><dt>Experience</dt><dd class="big">12+<span>years</span></dd></div>
+      <div class="ledger-row"><dt>Current</dt><dd>Systems Team Lead<br><span style="color:var(--silver)">High-frequency trading</span></dd></div>
+      <div class="ledger-row"><dt>Based</dt><dd>Gurugram, India</dd></div>
+    </dl>
+  </div>
+</aside>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="2 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Infrastructure provisioning automation</p>
+            <p class="slide-result"><strong>~2 hrs</strong> removed from each server build</p>
+            <ol class="flow" aria-label="How it works">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/></svg><span><strong>Build request</strong> <span>New capacity</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 8-5 4 5 4m6-8 5 4-5 4"/></svg><span><strong>Ansible</strong> <span>Codified build</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6zM9 12l2 2 4-4"/></svg><span><strong>Compliance</strong> <span>Checked in the build</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v7H4zM4 13h16v7H4zM7 7.5h.01M7 16.5h.01"/></svg><span><strong>Ready server</strong> <span>Identical to peers</span></span></li>
+            </ol>
+            <a class="slide-link" href="#case-1" data-case="1">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="3 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Financial database migration</p>
+            <p class="slide-result"><strong>93%</strong> faster report retrieval</p>
+            <ol class="flow" aria-label="How it works">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6c0-4 14-4 14 0s-14 4-14 0v12c0 4 14 4 14 0V6M5 12c0 4 14 4 14 0"/></svg><span><strong>Source database</strong> <span>Financial data</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18"/></svg><span><strong>Compliant region</strong> <span>Migrated in-country</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z"/></svg><span><strong>LVM striping</strong> <span>Parallel disk I/O</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg><span><strong>Snapshots</strong> <span>History archived</span></span></li>
+            </ol>
+            <a class="slide-link" href="#case-3" data-case="3">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="4 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Network configuration backup automation</p>
+            <p class="slide-result"><strong>~80%</strong> reduction in manual effort</p>
+            <ol class="flow" aria-label="How it works">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18v6H3zM7 17h.01M11 17h.01M8 10a6 6 0 0 1 8 0M5.5 7a10 10 0 0 1 13 0"/></svg><span><strong>Network devices</strong> <span>Multi-vendor</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg><span><strong>Collection</strong> <span>Automated</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg><span><strong>Config archive</strong> <span>Kept current</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span><strong>Visibility</strong> <span>Review and recovery</span></span></li>
+            </ol>
+            <a class="slide-link" href="#case-5" data-case="5">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="slide slide-project" role="group" aria-roledescription="slide" aria-label="5 of 5">
+          <div class="slide-card">
+            <p class="slide-kicker">Featured project</p>
+            <p class="slide-title">Cloud-native automation platform</p>
+            <p class="slide-result"><strong>End-to-end IaC</strong> infrastructure defined as code</p>
+            <ol class="flow" aria-label="How it works">
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 8-5 4 5 4m6-8 5 4-5 4"/></svg><span><strong>GitHub</strong> <span>Source</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg><span><strong>Jenkins</strong> <span>CI/CD pipeline</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span><strong>Terraform, Docker</strong> <span>Provision and package</span></span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.6-1A4.5 4.5 0 0 0 7 18z"/></svg><span><strong>AWS, Kubernetes</strong> <span>Run</span></span></li>
+            </ol>
+            <a class="slide-link" href="#case-6" data-case="6">Read case study <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="slide-controls">
+        <button type="button" class="slide-prev" aria-label="Previous slide">‹</button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 1</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 2</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 3</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 4</span></button>
+        <button type="button" class="slide-dot"><span class="visually-hidden">Show slide 5</span></button>
+        <button type="button" class="slide-next" aria-label="Next slide">›</button>
+        <button type="button" id="motion-toggle" aria-label="Pause motion">Pause</button>
+      </div>
+    </div>
+    <div class="hero-actions">
         <a class="btn btn-primary" href="#projects">Explore my work
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 8h10m0 0L9 4m4 4-4 4"/></svg></a>
         <a class="btn btn-outline" href="https://linkedin.com/in/lokendragautam" target="_blank" rel="noopener noreferrer">Resume &amp; profile on LinkedIn <span aria-hidden="true">↗</span></a>
         <a class="btn btn-text" href="#contact">Get in touch <span class="arrow" aria-hidden="true">→</span></a>
       </div>
-      <ul class="hero-spec">
-        <li>Linux Infrastructure</li><li>Infrastructure Automation</li><li>Site Reliability</li><li>Performance Engineering</li><li>Python · Ansible · IaC</li><li>AWS · Terraform</li>
-      </ul>
-    </div>
-
-    <aside class="hero-profile" aria-label="Professional summary">
-      <figure class="portrait">
-        <picture>
-          <source srcset="assets/img/portrait-480.webp 480w, assets/img/portrait.webp 800w" sizes="(min-width: 1000px) 420px, (min-width: 480px) 420px, 92vw" type="image/webp">
-          <img src="assets/img/portrait.jpg" width="800" height="1000" alt="Portrait of Lokendra Gautam" fetchpriority="high">
-        </picture>
-      </figure>
-      <div class="ledger">
-        <dl>
-          <div class="ledger-row"><dt>Experience</dt><dd class="big">12+<span>years</span></dd></div>
-          <div class="ledger-row"><dt>Current</dt><dd>Systems Team Lead<br><span style="color:var(--silver)">High-frequency trading</span></dd></div>
-          <div class="ledger-row"><dt>Based</dt><dd>Gurugram, India</dd></div>
-        </dl>
-      </div>
-    </aside>
   </div>
   <div class="scroll-cue" aria-hidden="true">Scroll</div>
 </section>
@@ -617,6 +685,13 @@
   </div>
 </footer>
 
+<nav class="jump" aria-label="Page jump" hidden>
+  <button type="button" data-jump="top" aria-label="Back to top" title="Back to top">Top</button>
+  <button type="button" data-jump="prev" aria-label="Previous section" title="Previous section"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button>
+  <button type="button" data-jump="next" aria-label="Next section" title="Next section"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+</nav>
+
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/hero.js" defer></script>
 </body>
 </html>

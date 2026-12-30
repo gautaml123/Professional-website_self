@@ -246,6 +246,92 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   rec('Functional', 'F-19', 'No console errors or failed requests during functional tests', '0 errors, 0 failed requests', `errors=${JSON.stringify(p._errors)} failed=${JSON.stringify(p._failed)}`, !p._errors.length && !p._failed.length);
   await p.close();
 
+  /* ---------------- Hero: photo, slides, motion ---------------- */
+  for (const [w, h] of [[390, 844], [320, 640]]) {
+    const fp = await newPage(); await fp.setViewport({ width: w, height: h });
+    await fp.goto(BASE, { waitUntil: 'networkidle0' });
+    const v = await fp.evaluate(() => ({ photo: document.querySelector('.portrait img').getBoundingClientRect().bottom, h1: document.querySelector('h1').getBoundingClientRect().top, vh: innerHeight }));
+    rec('Hero', 'H-' + w, `Photo and headline are on the first screen at ${w}px`, 'photo fully visible and headline starts above the fold', `photo bottom=${Math.round(v.photo)}, h1 top=${Math.round(v.h1)}, screen=${v.vh}`, v.photo < v.vh && v.h1 < v.vh - 60);
+    await fp.screenshot({ path: path.join(OUT, `hero-first-screen-${w}.png`) });
+    await fp.close();
+  }
+  for (const [w, h] of [[1440, 900], [1366, 768]]) {
+    const dp2 = await newPage(); await dp2.setViewport({ width: w, height: h });
+    await dp2.goto(BASE, { waitUntil: 'networkidle0' });
+    const bottom = await dp2.$eval('.hero-actions', e => Math.round(e.getBoundingClientRect().bottom));
+    rec('Hero', 'H-fold-' + w, `Slider and hero buttons are visible without scrolling at ${w}x${h}`, `buttons end above ${h}px`, bottom, bottom <= h);
+    await dp2.screenshot({ path: path.join(OUT, `hero-desktop-${w}.png`) });
+    await dp2.close();
+  }
+  for (const w of [320, 390, 1440]) {
+    const cp = await newPage(); await cp.setViewport({ width: w, height: 844 });
+    await cp.goto(BASE, { waitUntil: 'networkidle0' });
+    const c = await cp.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(); const box = r('.slide-controls'), a = r('.slide-prev'), b = r('.slide-next'), m = r('#motion-toggle'); return { off: Math.abs((a.left + b.right) / 2 - (box.left + box.right) / 2), gap: m.left - b.right }; });
+    rec('Hero', 'H-centre-' + w, `Slide controls are centred and clear of Pause at ${w}px`, 'centre offset under 2px, no overlap', `offset=${c.off.toFixed(1)}, gap=${Math.round(c.gap)}`, c.off < 2 && c.gap >= 0);
+    await cp.close();
+  }
+  for (const w of [320, 390]) {
+    const lp = await newPage(); await lp.setViewport({ width: w, height: 844 });
+    await lp.goto(BASE, { waitUntil: 'networkidle0' });
+    const f = await lp.evaluate(() => { const top = e => e.getBoundingClientRect(); const rows = [...document.querySelectorAll('.hero-profile .ledger-row')].map(top).sort((a, b) => a.top - b.top); return { offset: Math.round(rows[0].top - top(document.querySelector('.portrait')).top), gaps: rows.slice(1).map((r, i) => Math.round(r.top - rows[i].bottom)) }; });
+    rec('Hero', 'H-facts-' + w, `Details beside the photo are top-aligned and compact at ${w}px`, 'starts at the photo top; gaps of 8px or less', JSON.stringify(f), Math.abs(f.offset) <= 2 && f.gaps.every(g => g <= 8));
+    await lp.close();
+  }
+  for (const w of [390, 1440]) {
+    const sp = await newPage(); await sp.setViewport({ width: w, height: 900 });
+    await sp.goto(BASE, { waitUntil: 'networkidle0' });
+    const c = await sp.evaluate(() => { const mid = e => { const b = e.getBoundingClientRect(); return (b.left + b.right) / 2; }; const box = document.querySelector('.slides'); return [...document.querySelectorAll('.slide-card')].map(k => ({ off: Math.round(Math.abs(mid(k) - mid(box))), align: getComputedStyle(k).textAlign })); });
+    rec('Hero', 'H-cards-' + w, `Project slides are centred at ${w}px`, 'card within 2px of the centre, text centred', JSON.stringify(c[0]), c.length === 4 && c.every(x => x.off <= 2 && x.align === 'center'));
+    await sp.close();
+  }
+  const fl = await newPage(); await fl.setViewport({ width: 1440, height: 900 });
+  await fl.goto(BASE, { waitUntil: 'networkidle0' });
+  await fl.evaluate(() => document.querySelectorAll('.slide-dot')[1].click());
+  const anim = () => fl.$eval('.slide.is-active .flow li:nth-child(2)', e => getComputedStyle(e, '::before').animationName);
+  const moving = await anim(); await fl.click('#motion-toggle'); const halted = await anim();
+  const steps = await fl.$$eval('.flow', f => f.map(x => x.children.length));
+  rec('Hero', 'H-flow', 'Each project slide has a flow diagram, and Pause stops its movement', '4 diagrams of 4 steps; animation on, then none', `steps=${steps}, before=${moving}, after=${halted}`, String(steps) === '4,4,4,4' && moving === 'flow-across' && halted === 'none');
+  await fl.close();
+  const hp = await newPage(); await hp.setViewport({ width: 1440, height: 900 });
+  await hp.goto(BASE, { waitUntil: 'networkidle0' });
+  const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
+  const pixels = () => hp.$eval('#hero-canvas', c => c.toDataURL());
+  const a0 = await pixels(); await sleep(400); const a1 = await pixels();
+  await sleep(13000); const early = await active(); await sleep(2500); const auto = await active();
+  await hp.click('#motion-toggle'); await hp.mouse.move(1400, 880);
+  const b0 = await pixels(); await sleep(400); const b1 = await pixels();
+  const stopped = await active(); await sleep(6500); const still = await active();
+  rec('Hero', 'H-motion', 'Background and slides move, and the Pause button stops both', 'canvas changes; intro holds about 15s then advances; after pause neither changes', `moving=${a0 !== a1}, slide at 13s=${early}, after 15s=${auto}, paused canvas static=${b0 === b1}, slide ${stopped} -> ${still}`, a0 !== a1 && early === 0 && auto === 1 && b0 === b1 && stopped === still);
+  await hp.click('.slide-next'); const nxt = await active();
+  await hp.click('.slide.is-active a[data-case]'); await sleep(900);
+  const opened = await hp.evaluate(() => { const c = document.querySelector('.slide.is-active a').getAttribute('data-case'); return !document.getElementById('case-' + c).hidden && document.getElementById('projects').getBoundingClientRect().top < innerHeight / 2; });
+  rec('Hero', 'H-slides', 'Slide buttons work and a slide opens its case study', 'next advances one; link shows the matching case study', `after next=${nxt}, case opened=${opened}`, nxt === (still + 1) % 5 && opened);
+  await hp.close();
+  const hr = await newPage(); await hr.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await hr.setViewport({ width: 1440, height: 900 }); await hr.goto(BASE, { waitUntil: 'networkidle0' });
+  const c0 = await hr.$eval('#hero-canvas', c => c.toDataURL()); await sleep(6500);
+  const calm = await hr.evaluate(c0 => ({ same: document.getElementById('hero-canvas').toDataURL() === c0, first: document.querySelector('.slide').classList.contains('is-active') }), c0);
+  rec('Hero', 'H-reduced', 'prefers-reduced-motion: nothing moves on its own', 'static background, first slide stays', JSON.stringify(calm), calm.same && calm.first);
+  await hr.close();
+
+  /* ---------------- Arrow buttons ---------------- */
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const jp = await newPage(); await jp.setViewport({ width: w, height: h });
+    await jp.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await jp.goto(BASE, { waitUntil: 'networkidle0' }); await showAll(jp);
+    const shown = () => jp.$eval('.jump', e => getComputedStyle(e).display !== 'none');
+    const top = id => jp.$eval('#' + id, e => Math.round(e.getBoundingClientRect().top));
+    const tap = async d => { await jp.click(`[data-jump="${d}"]`); await sleep(300); };
+    const atHome = await shown();
+    await jp.evaluate(() => document.getElementById('about').scrollIntoView()); await sleep(300);
+    const after = await shown(); const nav = await jp.evaluate(() => document.querySelector('.site-header').offsetHeight);
+    await tap('next'); const nxt = await top('experience');
+    await tap('prev'); const prv = await top('about');
+    await tap('top'); const y = await jp.evaluate(() => scrollY); const gone = await shown();
+    rec('Functional', 'F-jump-' + w, `Arrow buttons jump between sections and back to top at ${w}px`, 'hidden on home; next/previous land under the header; top returns to 0', `home=${atHome}, scrolled=${after}, next=${nxt}, prev=${prv}, header=${nav}, top=${y}`, !atHome && after && Math.abs(nxt - nav) <= 4 && Math.abs(prv - nav) <= 4 && y === 0 && !gone);
+    await jp.close();
+  }
+
   /* ---------------- Responsive ---------------- */
   for (const [w, h, name] of WIDTHS) {
     const rp = await newPage(); await rp.setViewport({ width: w, height: h });

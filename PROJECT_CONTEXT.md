@@ -12,6 +12,7 @@ public/                    THE WEBSITE. The only folder that will ever be deploy
   robots.txt               Indexing allowed; sitemap line to fill after domain
   assets/css/main.css      Design system (CSS variables at top) + all component styles
   assets/js/main.js        Vanilla JS: header, mobile nav, scroll-spy, reveal, tabs, contact form (GOOGLE_APPS_SCRIPT_URL)
+  assets/js/hero.js        Hero background canvas and intro/project slider (slide text is in index.html; keep figures matching the case studies)
   assets/fonts/  assets/img/
 apps-script/Code.gs        Contact form backend; pasted into Google Apps Script by the owner
 tests/                     Automated checks (own package.json and lockfile)

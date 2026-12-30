@@ -42,6 +42,39 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  /* ---- Arrow buttons: back to top, previous and next section ---- */
+  var jump = doc.querySelector('.jump');
+  if (jump) {
+    var sections = Array.prototype.slice.call(doc.querySelectorAll('main section[id]'));
+    var nextBtn = jump.querySelector('[data-jump="next"]');
+    /* The section under the header right now */
+    var here = function () {
+      var line = header.offsetHeight + 8, i = 0;
+      sections.forEach(function (s, n) { if (s.getBoundingClientRect().top <= line) i = n; });
+      return i;
+    };
+    var update = function () {
+      var home = sections[0];
+      /* Hidden on the home screen, so it never covers the slider or its buttons */
+      jump.hidden = window.scrollY < home.offsetHeight * 0.6;
+      nextBtn.disabled = window.innerHeight + window.scrollY >= root.scrollHeight - 4;
+    };
+    jump.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var i = here(), dir = b.getAttribute('data-jump'), target = 0;
+      if (dir === 'next') target = Math.min(i + 1, sections.length - 1);
+      if (dir === 'prev') {
+        /* Part-way down a section, "previous" first returns to its start */
+        var past = sections[i].getBoundingClientRect().top < header.offsetHeight - 40;
+        target = past ? i : Math.max(i - 1, 0);
+      }
+      if (target === 0) window.scrollTo(0, 0); else sections[target].scrollIntoView();
+    });
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
   /* ---- Mobile navigation ---- */
   var toggle = doc.querySelector('.nav-toggle');
   function setNav(open) {
