@@ -3,6 +3,7 @@
 Significant changes, newest first. Earlier website revisions are listed in `PROJECT_CONTEXT.md`.
 
 ## Unreleased
+- Floating arrow buttons: back to top, previous section, next section.
 - Hero: one slider with the introduction (photo, headline, summary) first and four featured projects, shown as flow diagrams, after it, buttons underneath, an animated server-network background and one Pause button for all motion.
 
 ## 2026-12-30

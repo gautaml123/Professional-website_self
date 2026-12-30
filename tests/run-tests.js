@@ -314,6 +314,24 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
   rec('Hero', 'H-reduced', 'prefers-reduced-motion: nothing moves on its own', 'static background, first slide stays', JSON.stringify(calm), calm.same && calm.first);
   await hr.close();
 
+  /* ---------------- Arrow buttons ---------------- */
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const jp = await newPage(); await jp.setViewport({ width: w, height: h });
+    await jp.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await jp.goto(BASE, { waitUntil: 'networkidle0' }); await showAll(jp);
+    const shown = () => jp.$eval('.jump', e => getComputedStyle(e).display !== 'none');
+    const top = id => jp.$eval('#' + id, e => Math.round(e.getBoundingClientRect().top));
+    const tap = async d => { await jp.click(`[data-jump="${d}"]`); await sleep(300); };
+    const atHome = await shown();
+    await jp.evaluate(() => document.getElementById('about').scrollIntoView()); await sleep(300);
+    const after = await shown(); const nav = await jp.evaluate(() => document.querySelector('.site-header').offsetHeight);
+    await tap('next'); const nxt = await top('experience');
+    await tap('prev'); const prv = await top('about');
+    await tap('top'); const y = await jp.evaluate(() => scrollY); const gone = await shown();
+    rec('Functional', 'F-jump-' + w, `Arrow buttons jump between sections and back to top at ${w}px`, 'hidden on home; next/previous land under the header; top returns to 0', `home=${atHome}, scrolled=${after}, next=${nxt}, prev=${prv}, header=${nav}, top=${y}`, !atHome && after && Math.abs(nxt - nav) <= 4 && Math.abs(prv - nav) <= 4 && y === 0 && !gone);
+    await jp.close();
+  }
+
   /* ---------------- Responsive ---------------- */
   for (const [w, h, name] of WIDTHS) {
     const rp = await newPage(); await rp.setViewport({ width: w, height: h });
