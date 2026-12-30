@@ -270,6 +270,13 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
     rec('Hero', 'H-centre-' + w, `Slide controls are centred and clear of Pause at ${w}px`, 'centre offset under 2px, no overlap', `offset=${c.off.toFixed(1)}, gap=${Math.round(c.gap)}`, c.off < 2 && c.gap >= 0);
     await cp.close();
   }
+  for (const w of [320, 390]) {
+    const lp = await newPage(); await lp.setViewport({ width: w, height: 844 });
+    await lp.goto(BASE, { waitUntil: 'networkidle0' });
+    const f = await lp.evaluate(() => { const top = e => e.getBoundingClientRect(); const rows = [...document.querySelectorAll('.hero-profile .ledger-row')].map(top).sort((a, b) => a.top - b.top); return { offset: Math.round(rows[0].top - top(document.querySelector('.portrait')).top), gaps: rows.slice(1).map((r, i) => Math.round(r.top - rows[i].bottom)) }; });
+    rec('Hero', 'H-facts-' + w, `Details beside the photo are top-aligned and compact at ${w}px`, 'starts at the photo top; gaps of 8px or less', JSON.stringify(f), Math.abs(f.offset) <= 2 && f.gaps.every(g => g <= 8));
+    await lp.close();
+  }
   const hp = await newPage(); await hp.setViewport({ width: 1440, height: 900 });
   await hp.goto(BASE, { waitUntil: 'networkidle0' });
   const active = () => hp.$$eval('.slide', ss => ss.findIndex(s => s.classList.contains('is-active')));
