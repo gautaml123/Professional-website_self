@@ -30,7 +30,10 @@ const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const f = path.join(SITE, p);
-  if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
+  if (!f.startsWith(SITE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+    res.writeHead(404, Object.assign({ 'Content-Type': TYPES['.html'] }, headersFor('/404.html'))); // Firebase answers unknown addresses with 404.html
+    return res.end(fs.readFileSync(path.join(SITE, '404.html')));
+  }
   res.writeHead(200, Object.assign({ 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }, headersFor(p)));
   fs.createReadStream(f).pipe(res);
 });
@@ -245,6 +248,20 @@ const WIDTHS = [[1440, 900, 'desktop-1440'], [1024, 768, 'tablet-1024'], [768, 1
 
   rec('Functional', 'F-19', 'No console errors or failed requests during functional tests', '0 errors, 0 failed requests', `errors=${JSON.stringify(p._errors)} failed=${JSON.stringify(p._failed)}`, !p._errors.length && !p._failed.length);
   await p.close();
+
+  /* ---------------- 404 page ---------------- */
+  for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const np = await newPage(); await np.setViewport({ width: w, height: h });
+    const r = await np.goto(BASE + 'old/address', { waitUntil: 'networkidle0' });
+    const n = await np.evaluate(() => ({ h1: document.querySelector('h1').textContent, font: document.fonts.check('16px Inter'), over: document.documentElement.scrollWidth > innerWidth, styled: getComputedStyle(document.querySelector('.not-found')).display === 'grid' }));
+    await np.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
+    const bad = await np.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] })).violations.map(v => v.id));
+    await np.screenshot({ path: path.join(OUT, `404-${w}.png`) });
+    await np.click('a.btn'); await sleep(500);
+    const home = np.url() === BASE;
+    rec('Functional', 'F-404-' + w, `Unknown nested address shows the styled 404 page at ${w}px`, 'status 404, styles load, no overflow or accessibility issue, button leads home', `${r.status()} ${JSON.stringify(n)} axe=${bad} home=${home}`, r.status() === 404 && n.styled && n.font && !n.over && !bad.length && home);
+    await np.close();
+  }
 
   /* ---------------- Hero: photo, slides, motion ---------------- */
   for (const [w, h] of [[390, 844], [320, 640]]) {

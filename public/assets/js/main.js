@@ -157,7 +157,7 @@
   }
   doc.querySelectorAll('[role="tablist"]').forEach(setupTabs);
 
-  /* ---- Contact form: validates, then opens a prepared email (no backend) ---- */
+  /* ---- Contact form: validates, then sends through the Google Apps Script web app ---- */
   var form = doc.getElementById('contact-form');
   if (form) {
     var status = form.querySelector('.form-status');

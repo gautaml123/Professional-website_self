@@ -5,6 +5,7 @@
  *   3. No private terms in any tracked text file.
  *   4. firebase.json publishes only public/ and runs no commands during deployment.
  *   5. The contact form has its real URL. An error when REQUIRE_FORM_URL=1 (set in CI), otherwise a warning.
+ *   6. The site address is the same in the page, robots.txt and sitemap.xml, and the sharing image exists.
  * Usage: node check-release.js
  */
 'use strict';
@@ -15,9 +16,9 @@ const { loadPrivateTerms, findTerms } = require('./private-terms');
 
 const ROOT = path.resolve(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
-const REQUIRED = ['index.html', 'robots.txt', 'assets/css/main.css', 'assets/js/main.js'];
+const REQUIRED = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'assets/css/main.css', 'assets/js/main.js'];
 const ALLOWED = new Set(['.html', '.css', '.js', '.woff2', '.svg', '.png', '.jpg', '.webp', '.xml', '.ico']);
-const ALLOWED_NAMES = new Set(['robots.txt']);
+const ALLOWED_NAMES = new Set(['robots.txt', 'assets/fonts/OFL-Inter.txt', 'assets/fonts/OFL-SourceSerif4.txt', 'assets/fonts/OFL-JetBrainsMono.txt']);
 const TEXT = /\.(html|css|js|json|md|gs|svg|txt|xml|ya?ml)$|(^|\/)\.[a-z]+$/i;
 const SECRETS = [
   ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
@@ -66,6 +67,19 @@ if (fs.existsSync(mainJs) && !/GOOGLE_APPS_SCRIPT_URL = 'https:\/\/script\.googl
   const msg = 'public/assets/js/main.js: the contact form URL is not set, so visitors cannot send messages';
   if (process.env.REQUIRE_FORM_URL === '1') errors.push(msg);
   else console.log((process.env.GITHUB_ACTIONS ? '::warning::' : 'WARNING ') + msg);
+}
+
+// Moving to a new domain means changing every one of these. A missed one misleads search engines and link previews.
+const read = f => (files.includes(f) ? fs.readFileSync(path.join(PUBLIC, f), 'utf8') : '');
+const pick = (f, re) => (read(f).match(re) || [])[1];
+const canonical = pick('index.html', /<link rel="canonical" href="(https:\/\/[^"\/]+\/)">/);
+if (!canonical) errors.push('public/index.html: canonical address is missing or is not https://<domain>/');
+else {
+  if (pick('index.html', /property="og:url" content="([^"]*)"/) !== canonical) errors.push('public/index.html: og:url differs from the canonical address');
+  if (pick('sitemap.xml', /<loc>([^<]*)<\/loc>/) !== canonical) errors.push('public/sitemap.xml: address differs from the canonical address');
+  if (pick('robots.txt', /^Sitemap: (\S+)$/m) !== canonical + 'sitemap.xml') errors.push('public/robots.txt: Sitemap line differs from the canonical address');
+  const image = pick('index.html', /property="og:image" content="([^"]*)"/) || '';
+  if (!image.startsWith(canonical) || !files.includes(image.slice(canonical.length))) errors.push('public/index.html: og:image must be a full address of a file in public/');
 }
 
 if (errors.length) {

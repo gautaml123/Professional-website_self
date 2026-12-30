@@ -1,10 +1,10 @@
 # Professional website
 
-Personal portfolio of Lokendra Gautam: one static page in HTML, CSS and plain JavaScript. No build step.
+Personal portfolio of Lokendra Gautam, live at https://lokendra-gautam.web.app: one static page in HTML, CSS and plain JavaScript. No build step.
 
 | Folder | Purpose |
 |---|---|
-| `public/` | The website, and the only folder that will be deployed |
+| `public/` | The website, and the only folder that is deployed |
 | `tests/` | Automated checks |
 | `deploy/`, `firebase.json` | Firebase tool and hosting settings |
 | `apps-script/` | Contact form backend, pasted into Google Apps Script by hand |
@@ -39,3 +39,7 @@ Before the first run, create `tests/private-terms.txt` with one confidential wor
 4. Merge when the checks are green and you are happy with the change.
 
 Pull requests get a temporary preview link once [Firebase is set up](docs/FIREBASE_SETUP.md). Merging to `main` publishes the live site after your approval; see the [launch guide](docs/LAUNCH_GUIDE.md), which also covers rollback. Architecture, content rules and history: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).
+
+## Licence
+
+All rights reserved; see [LICENSE](LICENSE). The fonts are under the SIL Open Font License.

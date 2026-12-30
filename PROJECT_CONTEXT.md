@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT — Lokendra Gautam Professional Website
 
 ## Status
-Site complete; contact form confirmed working live by the owner. CI/CD is being built in checkpoints: 1 assessment (done), 2 CI (this layout and `ci.yml`), 3 Firebase preview deployments, 4 production deployment, 5 handover docs. Previews work. Live deployment is coded; it starts once the owner finishes docs/LAUNCH_GUIDE.md.
+Live at https://lokendra-gautam.web.app since 2026-12-30. The contact form is confirmed working by the owner. Pull requests get checks and a preview; merges to `main` go live after the owner approves.
 
 ## Architecture
 Static site, no build step, no runtime dependencies. The only external request is the contact form's POST to Google Apps Script.
@@ -9,18 +9,20 @@ Static site, no build step, no runtime dependencies. The only external request i
 ```
 public/                    THE WEBSITE. The only folder that will ever be deployed
   index.html               Single page: Home, Impact, About, Experience, Projects (case studies), Expertise, Credentials, Contact
-  robots.txt               Indexing allowed; sitemap line to fill after domain
+  404.html                 Shown by Firebase for unknown addresses; uses root-relative paths
+  robots.txt sitemap.xml   Search engine files; must use the same address as the canonical line
   assets/css/main.css      Design system (CSS variables at top) + all component styles
   assets/js/main.js        Vanilla JS: header, mobile nav, scroll-spy, reveal, tabs, contact form (GOOGLE_APPS_SCRIPT_URL)
   assets/js/hero.js        Hero background canvas and intro/project slider (slide text is in index.html; keep figures matching the case studies)
-  assets/fonts/  assets/img/
+  assets/fonts/            Fonts with their OFL licence files
+  assets/img/
 apps-script/Code.gs        Contact form backend; pasted into Google Apps Script by the owner
 tests/                     Automated checks (own package.json and lockfile)
 deploy/                    Locked firebase-tools, used only by the deployment job
 firebase.json              Hosting settings and security headers (the tests serve with these)
 data/profile.json          Master profile seed for a future phase
 tools/og-image.svg         Source of og-image.png
-docs/                      CI_GUIDE.md (how the pipeline works), FIREBASE_SETUP.md, LAUNCH_GUIDE.md, DEPLOYMENT_GUIDE.md
+docs/                      CI_GUIDE.md (how the pipeline works), FIREBASE_SETUP.md, LAUNCH_GUIDE.md, DEPLOYMENT_GUIDE.md (form, content, domain)
 .github/workflows/ci.yml   Checks, preview for pull requests, approved live deployment from main
 ```
 
@@ -52,7 +54,7 @@ docs/                      CI_GUIDE.md (how the pipeline works), FIREBASE_SETUP.
 
 
 ## Testing
-From `tests/`: `npm ci`, then `npm test` (everything) or one of `test:html`, `test:form`, `test:release`, `test:browser`. 40 browser checks and 21 contact form unit tests. Details and debugging: `docs/CI_GUIDE.md`.
+From `tests/`: `npm ci`, then `npm test` (everything) or one of `test:html`, `test:form`, `test:release`, `test:browser`. 60 browser checks and 21 contact form unit tests. Details and debugging: `docs/CI_GUIDE.md`.
 
 ## Change log
 - 2026-12-20: Fixed mobile menu collapsing to header height after scroll (backdrop-filter created a containing block for the fixed menu); tightened menu link size.
@@ -73,7 +75,7 @@ From `tests/`: `npm ci`, then `npm test` (everything) or one of `test:html`, `te
 - 2026-12-20 (revision 7): FormSubmit removed; contact form now posts to a Google Apps Script web app (apps-script/Code.gs). No subject field in the UI: subject derived as "Enquiry from Name (Org)". maxlength added to inputs.
 
 ## Pending / future (not implemented by design)
-- Add canonical/og:url/absolute og:image + sitemap after domain.
+- Custom domain (optional): see docs/DEPLOYMENT_GUIDE.md section 3.
 - Future platform layers: master profile (start from `data/profile.json`), AI resume customisation, JD analysis, role-specific resumes, LinkedIn suggestions, achievement manager, application tracker, private admin dashboard. Suggested path: keep this site as the public `/` route; add the platform under a separate authenticated app that reads/writes the profile data.
 
 ## How to resume work

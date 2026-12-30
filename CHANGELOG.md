@@ -3,6 +3,11 @@
 Significant changes, newest first. Earlier website revisions are listed in `PROJECT_CONTEXT.md`.
 
 ## Unreleased
+- Canonical address, sharing tags with a full image address, sitemap and a styled 404 page.
+- Font licence files, a LICENSE for the site, and guides corrected to match the live setup.
+- Checks that the site address agrees across the page, robots.txt and sitemap.xml.
+
+## 2026-12-30: hero and navigation
 - Floating arrow buttons: back to top, previous section, next section.
 - Hero: one slider with the introduction (photo, headline, summary) first and four featured projects, shown as flow diagrams, after it, buttons underneath, an animated server-network background and one Pause button for all motion.
 
